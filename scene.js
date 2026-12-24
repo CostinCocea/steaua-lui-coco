@@ -121,7 +121,7 @@ export function winter(canvas){
   const contact=add(new T.PlaneGeometry(w*1.74,depth*1.8),new T.MeshBasicMaterial({map:shadowMap,color:0x000010,transparent:true,opacity:.95,depthWrite:false}),group,0,.014,0);
   contact.rotation.x=-PI/2;
   if(main){
-   box(group,w,.06,depth,color,0,.03,0);
+   box(group,w-.05,.06,depth-.05,paint(0x7d1114),0,.03,0);
    for(const sign of [-1,1]){
     box(group,w,h,.036,color,0,h/2,sign*(depth-.036)/2);
     box(group,.035,h,depth-.072,color,sign*(w-.035)/2,h/2,0);
@@ -182,7 +182,7 @@ export function winter(canvas){
  }
  function resize(){
   const w=innerWidth,h=innerHeight;camera.aspect=w/h;
-  camera.fov=2*Math.atan(Math.max(.364,.236/camera.aspect))*180/PI;
+  camera.fov=2*Math.atan(Math.max(.364,.275/camera.aspect))*180/PI;
   camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.7,devicePixelRatio,Math.sqrt(2350000/(w*h))));renderer.setSize(w,h,false)
  }
  resize();addEventListener('resize',resize);
@@ -226,8 +226,10 @@ export function winter(canvas){
   const t=fast?0:now/1000,q=stage===0?0:stage===1?smooth(elapsed/7.55):1;
   const zoom=stage===1?smooth((elapsed-8.6)/(giftAt-8.6)):stage>1?1:0;
   const end=stage===3?smooth((elapsed-.72)/3.48):0;
-  const pull=smooth(q*1.48),wide=Math.min(1,.364*Math.max(.1,camera.aspect)/.236);
-  const dist=mix(mix(mix(9.75,12.27,pull),7.65,zoom),20.65*wide+1.0,end);
+  const pull=smooth(q*1.48),wide=Math.min(1,.364*Math.max(.1,camera.aspect)/.275);
+  const portrait=1-smooth((camera.aspect-.5)/.37);
+  const reveal=stage===3?smooth(elapsed/.84)*(1-end)*portrait:0;
+  const dist=mix(mix(mix(9.75,12.27,pull),7.65,zoom),20.65*wide+1.0,end)+.94*reveal;
   if(stage===1||stage===3)aim*=.91;
   if(stage===2)aim=Math.max(-.35,Math.min(.35,aim));
   angle+=(aim-angle)*.105;
@@ -237,7 +239,7 @@ export function winter(canvas){
   const y=mix(mix(mix(.91,2.76,pull),1.06,zoom),1.76,end);
   const focus=mix(mix(mix(2.06,3.12,pull),1.16,zoom),4.15,end);
   camera.position.set(sin(az)*dist,y,cos(az)*dist);
-  camera.lookAt((.72-.10*room)*zoom*(1-end),focus,0);camera.updateMatrixWorld();
+  camera.lookAt((.72-.10*room)*zoom*(1-end)+.38*reveal-.09*portrait*(1-pull),focus,0);camera.updateMatrixWorld();
   updateSky(t,q,camera);snow(t);
   star.position.copy(flight(q,t));star.rotation.set(.16*(1-q),az+.46*sin(t*1.7)+.62*sin(q*tau*2),.12*sin(t*2)*(1-q));const landing=stage===1?Math.exp(-((elapsed-7.5)**2)/.17):0;
   star.scale.setScalar(1+.2*landing);radiance.material.opacity=.75+.15*sin(t*3)+1.2*landing;
@@ -255,7 +257,7 @@ export function winter(canvas){
   const flash=smooth((age-.1)/.32)*(1-smooth((age-.54)/1.28));
   const bounce=sin(PI*cap((age-1.33)/.29));
   const rest=1-smooth(age/.25),shake=sin(age*45)*sin(PI*cap(age/.18));
-  lid.position.set(1.14*open+.012*shake,.69-.61*open+5.25*open*(1-open)+.13*bounce+zoom*(.016+.044*pulse)*rest,.16*open);
+  lid.position.set(1.14*open**1.25+.012*shake,.69-.61*open+5.25*open*(1-open)+.13*bounce+zoom*(.016+.044*pulse)*rest,.16*open);
   lid.rotation.set(.24*sin(PI*open),-.51*open,.055*shake-.96*sin(PI*open)+.11*bounce);
   lidShadow.material.opacity=.82*smooth((open-.7)/.3);
   seam.visible=zoom>.6;seam.position.y=.57-.38*smooth(open*3);
