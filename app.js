@@ -81,7 +81,7 @@ $('#again').onclick=()=>location.reload();
 $('#lang').onclick=()=>{en=!en;render(config)};
 $('#send').onsubmit=e=>{
  e.preventDefault();let name=$('#send input').value.trim();if(!name)return;
- let url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('de',name);
+ let url=new URL(location.href);url.searchParams.delete('admin');url.hash='';url.searchParams.set('de',name);
  $('#url').value=url.href;$('#links a').href='https://wa.me/?text='+encodeURIComponent('🎄 '+url.href);$('#links a+a').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url.href);
  $('#send').hidden=true;$('#share').hidden=false
 }
@@ -97,6 +97,13 @@ $('#track').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>10000000
 $('#remove').onclick=()=>{removed=true;file=null;$('#track').value='';music('')};
 dialog.onclose=()=>{render(config);music(config.music)};
 settings.elements.tree.onchange=e=>render({...config,tree:e.target.value});
+$('#quick').onclick=async()=>{
+ if(!settings.reportValidity())return;
+ let url=new URL(location.href);url.search='';url.hash='';
+ for(let [key,k] of Object.entries({de:'sender',brad:'tree',titlu:'headline',urare:'wish'}))url.searchParams.set(key,settings.elements[k].value.trim());
+ $('#quickLink').hidden=false;$('#quickLink').value=url.href;
+ try{await navigator.clipboard.writeText(url.href);msg('Link copiat. Include bradul și textele. Muzica se actualizează separat prin GitHub.')}catch{$('#quickLink').select();msg('Copiază linkul selectat. Include bradul și textele.')}
+};
 settings.onsubmit=async e=>{
  e.preventDefault();let c=Object.fromEntries(new FormData(settings));for(let k in c){c[k]=c[k].trim();if(!c[k])return msg('Completează toate câmpurile.')}
  c.music=removed?'':config.music;
@@ -109,6 +116,11 @@ settings.onsubmit=async e=>{
 async function boot(){
  config=defaults;
  try{let r=await fetch('settings.json',{cache:'no-store'});if(r.ok)config={...defaults,...await r.json()}}catch{}
+ if(!params.has('admin')){
+  if(['sat','brad'].includes(params.get('brad')))config.tree=params.get('brad');
+  config.headline=params.get('titlu')?.trim().slice(0,55)||config.headline;
+  config.wish=params.get('urare')?.trim().slice(0,150)||config.wish;
+ }
  render(config);music(config.music);requestAnimationFrame(animate);
  if(location.hash==='#admin'||params.has('admin')){$('#admin').hidden=false;admin()}
 }
