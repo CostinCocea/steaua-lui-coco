@@ -1,5 +1,6 @@
+const bells='https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a6/Windglockenspiel.Koshi.ogg/Windglockenspiel.Koshi.ogg.mp3';
 const $=q=>document.querySelector(q), world=$('#world'),star=$('#star'),gift=$('#gift'),snow=$('#snow'),lights=$('#lights'),ctx=snow.getContext('2d'),lc=lights.getContext('2d'),audio=$('audio'),settings=$('#settings'),dialog=$('dialog'),mute=$('#mute'),params=new URLSearchParams(location.search);
-const defaults={tree:'brad',sender:'Coco',headline:'Crăciun fericit!',wish:'Să ai mereu lumină, pace și iubire în viață!',music:''}
+const defaults={tree:'brad',sender:'Coco',headline:'Crăciun fericit!',wish:'Să ai mereu lumină, pace și iubire în viață!',music:bells}
 let config,stage=0,start=0,last=0,base,tip,width,gx,gy,en=false,flakes=[],sparks=[],next=0,preview=false;
 const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),mix=(a,b,t)=>a+(b-a)*t;
 function resize(){
@@ -30,7 +31,8 @@ function render(c){
  $('#copy').textContent=en?'Copy link':'Copiază linkul';
 }
 let pausedByVisitor=false;
-audio.volume=.72;
+audio.volume=.58;
+audio.onerror=()=>{if(audio.getAttribute('src')===bells){audio.src='https://upload.wikimedia.org/wikipedia/commons/a/a6/Windglockenspiel.Koshi.ogg';if(stage)playMusic()}};
 function music(src){
  audio.pause();audio.removeAttribute('src');if(src)audio.src=src;audio.hidden=mute.hidden=!src;
  pausedByVisitor=false;
@@ -73,8 +75,8 @@ function illuminate(now,a,fast){
    let py=810*(tip+.048+(base-tip-.086)*h+(.01+.025*h)*z);
    let pulse=.5+.5*Math.sin(i*42.1+tick*(1.9+i%3*.47));
    let lit=clamp((a+h-1)*11),strength=(.39+.61*lit)*(.66+.34*pulse);
-   let diameter=(25+30*h+11*z+15*pulse)*(.63+lit*.57);
-   lc.globalAlpha=strength;
+   let diameter=(21+32*h+9*z+12*pulse)*(.70+lit*.21)*(.64+.36*z);if(h<.29&&i%2)continue;
+   lc.globalAlpha=strength*(.65+.35*z);
    lc.drawImage(bulbs[lit>.1&&i%3===0?3+(i%7)%3:i%3],px-diameter/2,py-diameter/2,diameter,diameter);
    if(pulse>.96&&i%4===0){
     lc.globalAlpha=(pulse-.96)*18;
@@ -92,7 +94,7 @@ function animate(now){
  if(stage===2&&t>2.1){document.body.className='ready';gift.disabled=false}
  let aspect=innerWidth/innerHeight,scale=Math.min(1,aspect/.9+.25);
  let zoom=mix(mix(1.035,1,a),1.42,b)*scale;
- zoom=mix(zoom,.38/(base-tip),u);
+ zoom=mix(zoom,.337/(base-tip),u);
  let x=mix(.5,.53-(gx-.5)*zoom*1.778/aspect,b);x=mix(x,.5,u);
  let y=mix(mix(.47,.54,a),.63-(gy-.5)*zoom,b);y=mix(y,.407+(.5-tip)*zoom,u);
  world.style.transform='translate(-50%,-50%) translate('+(x-.5)*innerWidth+'px,'+(y-.5)*innerHeight+'px) scale('+zoom+')';
@@ -126,15 +128,16 @@ $('#send').onsubmit=e=>{
  $('#send').hidden=true;$('#share').hidden=false
 }
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#url').value);$('#copy').textContent=en?'Copied!':'Copiat!'}catch{$('#url').hidden=false;$('#url').select()}}
-let file=null,removed=false;
+let file=null,removed=false,restore=false;
 const msg=s=>$('#status').textContent=s;
 function admin(){
  for(let key of ['sender','tree','headline','wish'])settings.elements[key].value=config[key];
- file=null;removed=false;$('#track').value='';msg('Poți testa modificările aici. Doar proprietarul poate actualiza site-ul prin GitHub.');dialog.showModal()
+ file=null;removed=false;restore=false;$('#track').value='';msg('Poți testa modificările aici. Doar proprietarul poate actualiza site-ul prin GitHub.');dialog.showModal()
 }
 $('#admin').onclick=admin;$('#close').onclick=()=>dialog.close();
-$('#track').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>10000000||!f.type.startsWith('audio/')){msg('Alege un fișier audio de maximum 10 MB.');e.target.value='';return}file=f;removed=false;music(URL.createObjectURL(f))}
-$('#remove').onclick=()=>{removed=true;file=null;$('#track').value='';music('')};
+$('#track').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>10000000||!f.type.startsWith('audio/')){msg('Alege un fișier audio de maximum 10 MB.');e.target.value='';return}file=f;removed=false;restore=false;music(URL.createObjectURL(f))}
+$('#bells').onclick=()=>{file=null;restore=true;removed=false;$('#track').value='';music(bells);playMusic()};
+$('#remove').onclick=()=>{restore=false;removed=true;file=null;$('#track').value='';music('')};
 dialog.onclose=()=>{render(config);music(config.music)};
 settings.elements.tree.onchange=e=>render({...config,tree:e.target.value});
 $('#quick').onclick=async()=>{
@@ -146,7 +149,7 @@ $('#quick').onclick=async()=>{
 };
 settings.onsubmit=async e=>{
  e.preventDefault();let c=Object.fromEntries(new FormData(settings));for(let k in c){c[k]=c[k].trim();if(!c[k])return msg('Completează toate câmpurile.')}
- c.music=removed?'':config.music;
+ c.music=restore?bells:removed?'':config.music;
  if(file)c.music=await new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(file)});
  config=c;render(c);music(c.music);
  let link=document.createElement('a');link.download='settings.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));link.click();
@@ -155,7 +158,7 @@ settings.onsubmit=async e=>{
 }
 async function boot(){
  config=defaults;
- try{let r=await fetch('settings.json',{cache:'no-store'});if(r.ok)config={...defaults,...await r.json()}}catch{}
+ try{let r=await fetch('settings.json?v=5',{cache:'no-store'});if(r.ok)config={...defaults,...await r.json()}}catch{}
  if(!params.has('admin')){
   if(['sat','brad'].includes(params.get('brad')))config.tree=params.get('brad');
   config.headline=params.get('titlu')?.trim().slice(0,55)||config.headline;
