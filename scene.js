@@ -85,8 +85,18 @@ export function winter(canvas){
   const group=new T.Group();scene.add(group);group.position.set(x,0,z);group.rotation.y=angle;
   const depth=w*.86;
   shade(x,z,w*2.7);
-  box(group,w,h,depth,color,0,h/2,0);
-  box(group,.17*w,h+.003,depth+.005,ribbon,0,h/2,0);box(group,w+.006,h,.15*w,ribbon,0,h/2,0);
+  if(main){
+   box(group,w,.06,depth,color,0,.03,0);
+   for(const sign of [-1,1]){
+    box(group,w,h,.036,color,0,h/2,sign*(depth-.036)/2);
+    box(group,.035,h,depth-.072,color,sign*(w-.035)/2,h/2,0);
+    box(group,.17*w,h,.008,ribbon,0,h/2,sign*depth/2);
+    box(group,.008,h,.15*w,ribbon,sign*w/2,h/2,0)
+   }
+  }else{
+   box(group,w,h,depth,color,0,h/2,0);
+   box(group,.17*w,h+.003,depth+.005,ribbon,0,h/2,0);box(group,w+.006,h,.15*w,ribbon,0,h/2,0);
+  }
   const lid=new T.Group();group.add(lid);lid.position.y=h+.051;
   box(lid,w*1.06,.144,depth*1.06,color,0,0,0);
   box(lid,w*.17,.15,depth*1.07,ribbon,0,0,0);box(lid,w*1.07,.15,.15*w,ribbon,0,0,0);
@@ -107,7 +117,11 @@ export function winter(canvas){
  parcel(.06,1.50,.74,.57,paint(0x182548),paint(0xd28838),-.21);
  const present=parcel(.97,1.76,.94,.64,red,gold,-.23,true);
  const lid=present.lid;
- const seam=box(present.group,.93,.038,.82,flat(0xfff0a3),0,.649,0);
+ const seam=box(present.group,.86,.02,.73,flat(0xffcc66),0,.52,0);
+ const burst=glow(present.group,0,.79,0,2.4,0xffcb58,0);
+ const center=glow(present.group,0,.7,0,1.3,0xfff2bf,0);
+ const lidShadow=add(new T.PlaneGeometry(1.6,1.4),new T.MeshBasicMaterial({map:shadowMap,transparent:true,color:0x0d1029,depthWrite:false}),present.group,1.2,.012,0);
+ lidShadow.rotation.x=-PI/2;
  const lidFlare=glow(present.group,0,.65,.46,1.3,0xffcb58,0);lidFlare.scale.set(1.95,.49,1);
  const lightBeam=light(0xffac3c,0,2,.97,1.06,2.4);
  const star=new T.Group();scene.add(star);
@@ -119,10 +133,10 @@ export function winter(canvas){
  }
  add(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(pts,3)).setAttribute('color',new T.Float32BufferAttribute(rgb,3)),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),star);
  const radiance=glow(star,0,0,0,1.8,0xffb538,.75);
- const sparks=Array.from({length:46},()=>glow(scene,0,0,0,.1,0xffc264,0));
+ const sparks=Array.from({length:84},()=>glow(scene,0,0,0,.16,0xffc264,0));
  function flight(q,t){
-  const a=q*12.566,s=sin(PI*q);
-  return new V(mix(-.43,0,q)+s*1.78*sin(a),mix(.36,5.98,q)+.033*sin(t*3)*(1-q),mix(2.42,0,q)+s*.48*cos(a))
+  const r=2.42*(1-q)+.55*sin(q*PI),a=-.176+1.24*sin(q*tau*1.52)*sin(PI*q)+.176*q;
+  return new V(r*sin(a),mix(.36,5.98,q)+.033*sin(t*3)*(1-q)+.22*sin(PI*q),r*cos(a)+.038*(1-q))
  }
  function resize(){
   const w=innerWidth,h=innerHeight;camera.aspect=w/h;
@@ -147,10 +161,10 @@ export function winter(canvas){
   cabin.scale.setScalar(village?1.32:1)
  }
  // A short fountain at the lid, followed by two distant bursts.
- const pops=[[.97,.69,1.92,.1,1.25,0xffd26c],[-2.2,6.45,-1,1.31,1.25,0xffce78],[2.28,7.36,-1,1.62,1.02,0xff8871]].map(([x,y,z,delay,duration,color],i)=>{
+ const pops=[[.97,.69,1.92,.17,1.83,0xffd26c],[-2.2,6.45,-1,2.3,1.6,0xffce78],[2.28,7.36,-1,2.69,1.56,0xff8871]].map(([x,y,z,delay,duration,color],i)=>{
   const coords=new Float32Array(126*3),geo=new T.BufferGeometry();
   const attr=new T.BufferAttribute(coords,3);geo.setAttribute('position',attr);
-  const pts=new T.Points(geo,new T.PointsMaterial({color,size:i?.056:.028,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+  const pts=new T.Points(geo,new T.PointsMaterial({color,size:i?.085:.049,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
   pts.frustumCulled=false;pts.position.set(x,y,z);scene.add(pts);
   return time=>{
    const age=(time-delay)/duration;
@@ -160,45 +174,54 @@ export function winter(canvas){
    for(let j=0;j<126;j++){
     const a=Math.floor(j/3)*2.39996,u=age*(1-(j%3)*.06),r=(1-Math.exp(-3*u))*(1+.37*cos(a*13));
     if(i)attr.setXYZ(j,r*cos(a),r*sin(a)-.55*u*u,.5*r*sin(7*a));
-    else attr.setXYZ(j,.9*r*cos(a),u*(5+1.6*sin(3*a)-5*u),.65*r*sin(a));
+    else attr.setXYZ(j,.9*r*cos(a),u*(7.6+2.6*sin(3*a)-7*u),.65*r*sin(a));
    }
    attr.needsUpdate=true
   }
  });
+ const giftAt=12.1,letterAt=4.32;
  function frame(now,stage,elapsed,fast,starButton,giftButton){
-  const t=fast?0:now/1000,q=stage===0?0:stage===1?smooth(elapsed/4.15):1;
-  const zoom=stage===1?smooth((elapsed-4.45)/2.45):stage>1?1:0;
-  const end=stage===3?smooth((elapsed-.4)/2.48):0;
-  const pull=smooth(q*1.8),wide=Math.min(1,.364*Math.max(.1,camera.aspect)/.236);
-  const dist=mix(mix(mix(9.75,11.38,pull),7.65,zoom),20.65*wide+1.0,end);
+  const t=fast?0:now/1000,q=stage===0?0:stage===1?smooth(elapsed/7.55):1;
+  const zoom=stage===1?smooth((elapsed-8.6)/(giftAt-8.6)):stage>1?1:0;
+  const end=stage===3?smooth((elapsed-.72)/3.48):0;
+  const pull=smooth(q*1.48),wide=Math.min(1,.364*Math.max(.1,camera.aspect)/.236);
+  const dist=mix(mix(mix(9.75,12.27,pull),7.65,zoom),20.65*wide+1.0,end);
   if(stage===1||stage===3)aim*=.91;
   if(stage===2)aim=Math.max(-.35,Math.min(.35,aim));
   angle+=(aim-angle)*.105;
-  const az=angle+(fast?0:.092*sin(t*.30)*(1-zoom)+.41*sin(q*tau)*sin(q*PI))-.10*zoom*(1-end);
-  const y=mix(mix(1.48,1.87,pull),1.76,end);
-  const focus=mix(mix(mix(2.02,2.98,pull),1.01,zoom),4.15,end);
+  const az=angle+(fast?0:.092*sin(t*.30)*(1-zoom)+.82*sin(q*tau)*sin(q*PI))-.10*zoom*(1-end);
+  const y=mix(mix(1.48,2.76,pull),1.76,end);
+  const focus=mix(mix(mix(2.02,3.12,pull),1.01,zoom),4.15,end);
   camera.position.set(sin(az)*dist,y,cos(az)*dist);
   camera.lookAt(1.02*zoom*(1-end),focus,0);camera.updateMatrixWorld();
   updateSky(t,q,camera);snow(t);
-  star.position.copy(flight(q,t));star.rotation.set(.16*(1-q),q*tau*2+az+.28*sin(t*1.7),.12*sin(t*2)*(1-q));radiance.material.opacity=.7+.15*sin(t*3);
+  star.position.copy(flight(q,t));star.rotation.set(.16*(1-q),az+.28*sin(t*1.7)+.62*sin(q*tau*2),.12*sin(t*2)*(1-q));const landing=stage===1?Math.exp(-((elapsed-7.5)**2)/.17):0;
+  star.scale.setScalar(1+.2*landing);radiance.material.opacity=.75+.15*sin(t*3)+1.2*landing;
   magic.position.copy(star.position);magic.intensity=1.65+sin(t*3)*.65;warm.intensity=1+q*7;
   for(let i=0;i<sparks.length;i++){
    const k=i/sparks.length,p=sparks[i];p.visible=!fast&&stage===1&&q>0&&q<1;
-   if(p.visible){p.position.copy(flight(cap(q-k*.1),t));p.position.x+=k*.24*sin(81*i);p.position.y+=k*.31*cos(20*i);p.material.opacity=.96*(1-k)}
+   if(p.visible){p.position.copy(flight(cap(q-k*.12),t));p.position.x+=k*.24*sin(81*i);p.position.y+=k*.31*cos(20*i);p.scale.setScalar(.055+.14*(.5+.5*sin(i*7+t*9)));p.material.opacity=1.6*(1-k)*smooth((1-q)*45)}
   }
   for(let i=0;i<bulbs.length;i++){
-   const [b,g,h]=bulbs[i],k=smooth((q+h-1)*11);b.visible=g.visible=k>.01;
+   const [b,g,h]=bulbs[i],k=smooth((q*1.13+h-1)*12);b.visible=g.visible=k>.01;
    if(k>.01){b.scale.setScalar(k*(.97+.16*sin(i+t*2)));g.material.opacity=k*(.39+.20*sin(t*2+i*14))}
   }
   for(const pop of pops)pop(stage===3&&!fast?elapsed:0);
-  const open=stage===3?smooth(elapsed/.84):0;
-  lid.position.y=.69+open*1.55;lid.position.x=.98*open;lid.rotation.z=-open*2.1;lid.visible=open<1;
-  const pulse=.5+.5*sin(t*4);
-  seam.visible=zoom>.6;lid.position.y+=zoom*(.013+.044*pulse);
-  lidFlare.material.opacity=zoom*(.68+.46*pulse);lightBeam.intensity=zoom*(.42+.32*pulse);
-  present.shine.material.opacity=zoom*(.20+.13*pulse)+open*.47;
+  const age=stage===3?elapsed:0,open=cap((age-.12)/1.21),pulse=.5+.5*sin(t*4);
+  const flash=smooth((age-.1)/.32)*(1-smooth((age-.54)/1.28));
+  const bounce=sin(PI*cap((age-1.33)/.29));
+  const rest=1-smooth(age/.25),shake=sin(age*45)*sin(PI*cap(age/.18));
+  lid.position.set(1.24*open+.012*shake,.69-.61*open+5.25*open*(1-open)+.13*bounce+zoom*(.016+.044*pulse)*rest,.16*open);
+  lid.rotation.set(.24*sin(PI*open),-.51*open,.055*shake-.96*sin(PI*open)+.11*bounce);
+  lidShadow.material.opacity=.82*smooth((open-.7)/.3);
+  seam.visible=zoom>.6;seam.position.y=.57-.38*smooth(open*3);
+  burst.material.opacity=flash*1.25;center.material.opacity=flash*1.6+.26*open;
+  burst.scale.set(2.42,1.42+flash*2.7,1);burst.position.y=.79+.39*flash;
+  lidFlare.material.opacity=zoom*(.68+.46*pulse)*rest;
+  lightBeam.intensity=zoom*((.42+.32*pulse)*rest+flash*3+.14*open);
+  present.shine.material.opacity=zoom*(.20+.13*pulse)*rest+flash*.52;
   project(starButton,star.position,.71);project(giftButton,present.group.localToWorld(new V(0,.42,.18)),1.02);
   renderer.render(scene,camera)
  }
- return {frame,setTheme}
+ return {frame,setTheme,giftAt,letterAt}
 }

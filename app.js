@@ -81,11 +81,11 @@ function illuminate(now,a,fast){
 }
 function animate(now){
  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const t=fast?10:(now-start)/1000;
+ const t=fast?20:(now-start)/1000;
  if(scene3D){
   scene3D.frame(now,stage,t,fast,star,gift);
-  if(stage===1&&t>=6.9){stage=2;document.body.className='ready';gift.disabled=false}
-  if(stage===3&&t>2.65){$('#letter').hidden=$('footer').hidden=false}
+  if(stage===1&&t>=scene3D.giftAt){stage=2;document.body.className='ready';gift.disabled=false}
+  if(stage===3&&t>scene3D.letterAt){$('#letter').hidden=$('footer').hidden=false}
   requestAnimationFrame(animate);return
  }
  const a=stage===1?ease(t/1.85):stage?1:0;
@@ -111,6 +111,8 @@ function makeLink(){
  let name=$('#sender').value.trim();if(!name){$('#sender').focus();return};
  let url=new URL(location.href);url.searchParams.delete('admin');url.hash='';url.searchParams.set('de',name);url.searchParams.set('muzica',selected);
  $('#copy').textContent=en?'Copy link':'Copiază linkul';$('#url').value=url.href;$('#links a').href='https://wa.me/?text='+encodeURIComponent('🎄 '+url.href);$('#links a+a').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url.href);
+ fit($('#letter b'),name,8);$('#tag b').textContent=name;
+ scene3D?.setTheme(name,config.tree==='sat',en);
  $('#send').hidden=true;$('#share').hidden=false
 }
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#url').value);$('#copy').textContent=en?'Copied!':'Copiat!'}catch{$('#url').hidden=false;$('#url').select()}}
@@ -186,7 +188,7 @@ async function boot(){
  }
  render(config);setupChoices();
  try{
-  const {winter}=await import('./scene.js?v=4');
+  const {winter}=await import('./scene.js?v=5');
   scene3D=winter($('#gl'));
   render(config);scene3D.frame(0,0,0,false,star,gift);
   document.documentElement.classList.add('three');
