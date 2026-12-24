@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pine,sky,flakes} from './forest.js?v=2';
+import {pine,sky,flakes} from './forest.js?v=3';
 const {sin,cos,PI}=Math,tau=PI*2,V=T.Vector3;
 const mix=(a,b,k)=>a+(b-a)*k,cap=x=>Math.min(1,Math.max(0,x)),smooth=x=>cap(x)**2*(3-2*cap(x));
 export function winter(canvas){
@@ -44,7 +44,7 @@ export function winter(canvas){
   const m=add(new T.PlaneGeometry(r,r),new T.MeshBasicMaterial({map:shadowMap,transparent:true,color:0x000010,depthWrite:false,opacity:.95}),scene,x,.009,z);m.rotation.x=-PI/2
  }
  const ornaments=[];
- const palette=[0xc41416,0xffb636,0x97215f,0x1838ae,0xe68b22,0xc61127,0xdedbc8];
+ const palette=[0xc41416,0xffb636,0x97215f,0x1838ae,0xe68b22,0xc61127,0xffce73];
  const ballMat=new T.ShaderMaterial({vertexColors:false,vertexShader:`
  varying vec3 n,col,v;
  void main(){vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);v=-p.xyz;n=normalMatrix*mat3(instanceMatrix)*normal;col=instanceColor;gl_Position=projectionMatrix*p;}`,
@@ -52,10 +52,11 @@ export function winter(canvas){
  varying vec3 n,col,v;
  float glint(vec3 r,vec3 p,float w){return pow(max(dot(r,normalize(p)),0.),w);}
  void main(){vec3 N=normalize(n),V=normalize(v),r=reflect(-V,N);
- float h=.055+.32*max(0.,N.y)+.11*max(0.,-N.y)+.34*pow(1.-max(0.,dot(N,V)),2.);
+ float h=.033+.32*max(0.,N.y)+.11*max(0.,-N.y)+.34*pow(1.-max(0.,dot(N,V)),2.);
  float l=glint(r,vec3(-.6,.68,.85),45.)+glint(r,vec3(.6,.9,.12),66.)+glint(r,vec3(.75,-.38,.68),48.);
  float e=glint(r,vec3(-.4,.62,.9),9.)+.52*glint(r,vec3(.85,-.45,.65),9.);
  vec3 result=col*(h+e*1.35)+vec3(1.,.88,.63)*l*1.6+vec3(.32,.43,.64)*glint(r,vec3(-1.,-.1,-.38),11.);
+ result+=vec3(.60,.78,1.)*glint(r,vec3(-.84,.17,.55),95.)+vec3(1.,.72,.27)*glint(r,vec3(.2,.3,1.),135.);
  gl_FragColor=vec4(result,1.);
  #include <colorspace_fragment>
  }`});
@@ -95,8 +96,8 @@ export function winter(canvas){
     loop.rotation.z=-i*.48;loop.scale.set(1.18,.75,1)
    }
    add(new T.PlaneGeometry(.69,.343),new T.MeshBasicMaterial({map:tag,transparent:true}),group,0,.33,depth/2+.011);
-   const spots=new T.InstancedMesh(new T.SphereGeometry(.008,5,4),gold,44);
-   for(let i=0;i<44;i++){dummy.position.set(((i%11)-5)*.084,.07+Math.floor(i/11)*.158,depth/2);dummy.updateMatrix();spots.setMatrixAt(i,dummy.matrix)}
+   const spots=new T.InstancedMesh(new T.SphereGeometry(.014,6,5),gold,44);
+   for(let i=0;i<44;i++){dummy.position.set(((i%11)-5)*.084,.07+Math.floor(i/11)*.158,depth/2+.003);dummy.scale.set(1,1.35,1);dummy.updateMatrix();spots.setMatrixAt(i,dummy.matrix)}
    group.add(spots);
    return {group,lid,shine:glow(group,0,h+.075,.42,1.14,0xffc46a,0)}
   }
@@ -131,7 +132,7 @@ export function winter(canvas){
  resize();addEventListener('resize',resize);
  let angle=0,aim=0,down=null;
  canvas.onpointerdown=e=>{down=[e.clientX,aim];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(down)aim=Math.max(-.78,Math.min(.78,down[1]+(down[0]-e.clientX)*2/innerWidth))};
+ canvas.onpointermove=e=>{const limit=Math.min(.78,.68*camera.aspect);if(down)aim=Math.max(-limit,Math.min(limit,down[1]+(down[0]-e.clientX)*2/innerWidth))};
  canvas.onlostpointercapture=()=>down=null;
  function project(button,point,pxSize){
   const v=point.clone().project(camera),sz=Math.max(50,pxSize*innerHeight/(2*Math.tan(camera.fov*PI/360)*point.distanceTo(camera.position)));
@@ -145,6 +146,25 @@ export function winter(canvas){
   for(let i=0;i<65;i++)ball.setColorAt(i,new T.Color(pal[i%pal.length]));ball.instanceColor.needsUpdate=true;
   cabin.scale.setScalar(village?1.32:1)
  }
+ // A short fountain at the lid, followed by two distant bursts.
+ const pops=[[.97,.69,1.92,.1,1.25,0xffd26c],[-2.2,6.45,-1,1.31,1.25,0xffce78],[2.28,7.36,-1,1.62,1.02,0xff8871]].map(([x,y,z,delay,duration,color],i)=>{
+  const coords=new Float32Array(126*3),geo=new T.BufferGeometry();
+  const attr=new T.BufferAttribute(coords,3);geo.setAttribute('position',attr);
+  const pts=new T.Points(geo,new T.PointsMaterial({color,size:i?.056:.028,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+  pts.frustumCulled=false;pts.position.set(x,y,z);scene.add(pts);
+  return time=>{
+   const age=(time-delay)/duration;
+   pts.visible=age>0&&age<1;
+   if(!pts.visible)return;
+   pts.material.opacity=1-smooth((age-.35)/.65);
+   for(let j=0;j<126;j++){
+    const a=Math.floor(j/3)*2.39996,u=age*(1-(j%3)*.06),r=(1-Math.exp(-3*u))*(1+.37*cos(a*13));
+    if(i)attr.setXYZ(j,r*cos(a),r*sin(a)-.55*u*u,.5*r*sin(7*a));
+    else attr.setXYZ(j,.9*r*cos(a),u*(5+1.6*sin(3*a)-5*u),.65*r*sin(a));
+   }
+   attr.needsUpdate=true
+  }
+ });
  function frame(now,stage,elapsed,fast,starButton,giftButton){
   const t=fast?0:now/1000,q=stage===0?0:stage===1?smooth(elapsed/4.15):1;
   const zoom=stage===1?smooth((elapsed-4.45)/2.45):stage>1?1:0;
@@ -170,6 +190,7 @@ export function winter(canvas){
    const [b,g,h]=bulbs[i],k=smooth((q+h-1)*11);b.visible=g.visible=k>.01;
    if(k>.01){b.scale.setScalar(k*(.97+.16*sin(i+t*2)));g.material.opacity=k*(.39+.20*sin(t*2+i*14))}
   }
+  for(const pop of pops)pop(stage===3&&!fast?elapsed:0);
   const open=stage===3?smooth(elapsed/.84):0;
   lid.position.y=.69+open*1.55;lid.position.x=.98*open;lid.rotation.z=-open*2.1;lid.visible=open<1;
   const pulse=.5+.5*sin(t*4);

@@ -17,11 +17,11 @@ export function pine(sparse=false){
  }
  const levels=sparse?15:29;
  for(let l=0;l<levels;l++){
-  let h=(l+.8)/levels,y=5.75-h*4.85,N=Math.floor((sparse?5:9)+h*(sparse?6:14));
+  let h=(l+.8)/levels,y=5.75-h*4.85,N=Math.floor((sparse?7:9)+h*(sparse?6:14));
   for(let j=0;j<N;j++){
    let a=(j+random()*.46)*TAU/N+l*2.39,c=cos(a),s=sin(a);
    let radius=(.09+1.68*pow(h,.88))*(.78+random()*.3),drop=radius*(.21+random()*.17);
-   let lum=.19+random()*.76,steps=sparse?5:12;
+   let lum=.19+random()*.76,steps=sparse?7:12;
    for(let p=0;p<steps;p++){
     let t=p/steps,r=radius*t,X=r*s,Y=y-drop*t+.08*t*t*t,Z=r*c;
     let size=(.07+.31*radius)*(1-.68*t);
@@ -47,7 +47,7 @@ export function pine(sparse=false){
    const a=tau(i),b=tau(i+1);
    function tau(k){return k*Math.PI/6}
    for(let j=0;j<9;j++){
-    const k=j/9,y=5.84-k*4.85,low=4.5-k*4.85,r=.39+k*1.22;
+    const k=j/9,y=5.84-k*4.85,low=4.5-k*4.85,r=.23+k*.91;
     pos.push(0,y,0,r*sin(a),low,r*cos(a),r*sin(b),low,r*cos(b));
     rgb.push(1,1,1,1,1,1,1,1,1)
    }
