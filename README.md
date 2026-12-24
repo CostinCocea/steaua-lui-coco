@@ -5,3 +5,8 @@ Deschide pagina cu ?admin pentru editor. Salvează settings.json și încarcă f
 Pentru personalizare, adaugă ?de=Ana la adresa paginii.
 
 Sunet ambiental [Windglockenspiel.Koshi](https://commons.wikimedia.org/wiki/File:Windglockenspiel.Koshi.ogg) de Membeth, CC0, redat direct de pe Wikimedia Commons.
+
+Melodii instrumentale redate din partituri aflate în domeniul public, fără înregistrări preluate.
+
+- James Pierpont, [Jingle, Bells](https://hymnary.org/hymn/SoS1918/139), refren, Songs of Service, 1918, nr. 139.
+- Franz Gruber, [Stille Nacht](https://hymnary.org/hymn/HCNO1912/515), melodie, Hymns of the Church, 1912, nr. 515.
