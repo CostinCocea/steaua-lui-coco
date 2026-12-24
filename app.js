@@ -8,6 +8,7 @@ function fit(el,text,max){el.textContent=text;el.style.fontSize=text.length>max?
 function render(c){
  let village=c.tree==='sat';[tip,base,width,gx,gy]=village?[.25,.84,.143,.574,.855]:[.085,.79,.219,.622,.823];
  document.body.style.setProperty('--pic','url("'+(village?'sat':'brad')+'.jpg")');
+ $('main').className=village?'village':'winter';
  gift.style.left=gx*100+'%';gift.style.top=gy*100+'%';
  let name=(params.get('de')?.trim()||c.sender).slice(0,32);
  fit($('#intro b'),name,8);fit($('#letter b'),name,8);
@@ -27,7 +28,7 @@ function render(c){
  $('#copy').textContent=en?'Copy link':'Copiază linkul';
 }
 let pausedByVisitor=false;
-audio.volume=.58;
+audio.volume=.43;
 audio.onerror=()=>{if(audio.getAttribute('src')===bells){audio.src='https://upload.wikimedia.org/wikipedia/commons/a/a6/Windglockenspiel.Koshi.ogg';if(stage)playMusic()}};
 function music(src){
  audio.pause();audio.removeAttribute('src');if(src)audio.src=src;audio.hidden=mute.hidden=!src;
@@ -39,7 +40,7 @@ function indicate(playing){
  mute.setAttribute('aria-label',playing?'Pune muzica pe pauză':'Pornește muzica');
  mute.title=mute.getAttribute('aria-label');
 }
-audio.onplay=()=>indicate(true);
+audio.onplaying=()=>indicate(true);
 audio.onpause=()=>indicate(false);
 async function playMusic(){
  if(audio.hasAttribute('src')&&audio.paused&&!pausedByVisitor){
@@ -90,7 +91,7 @@ function animate(now){
    star.style.scale=1-.32*a;
  }
  illuminate(now,a,fast);
- if(stage===3&&t>.6){$('#letter').hidden=$('footer').hidden=false}
+ if(stage===3&&t>.65){$('#letter').hidden=$('footer').hidden=false}
  requestAnimationFrame(animate)
 }
 star.onclick=()=>{stage=1;start=performance.now();star.disabled=true;$('#intro').hidden=$('#star .hint').hidden=$('#lang').hidden=true;$('#again').hidden=false;playMusic()}
@@ -100,7 +101,7 @@ $('#lang').onclick=()=>{en=!en;render(config)};
 $('#editName').onclick=()=>{$('#share').hidden=true;$('#send').hidden=false;$('#send input').focus()};
 $('#continue').onclick=makeLink;$('#sender').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();makeLink()}};
 function makeLink(){
- let name=$('#send input').value.trim();if(!name){$('#sender').focus();return};
+ let name=$('#sender').value.trim();if(!name){$('#sender').focus();return};
  let url=new URL(location.href);url.searchParams.delete('admin');url.hash='';url.searchParams.set('de',name);url.searchParams.set('muzica',selected);
  $('#copy').textContent=en?'Copy link':'Copiază linkul';$('#url').value=url.href;$('#links a').href='https://wa.me/?text='+encodeURIComponent('🎄 '+url.href);$('#links a+a').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url.href);
  $('#send').hidden=true;$('#share').hidden=false

@@ -100,6 +100,28 @@ footer label,#share span{display:block;font-size:16px;margin-bottom:12px}
 #editName{padding:10px 0 0;background:none;color:#b9c9e2;font-weight:400;font-size:13px}
 @media(max-aspect-ratio:3/4){#world{width:205vw;height:115.31vw}main{background:#031227}main:before{display:none}#photo{mask-image:linear-gradient(transparent,black 10% 88%,transparent)}#star{width:18vw;height:18vw}#gift{width:20vw;height:16vw}#tag{font-size:2.4vw;padding:.4vw}#tag b{font-size:3.8vw!important}#lid:before,#lid:after{border-width:.85vw}#gift .hint{left:36%}#intro{top:max(60px,10dvh)}#letter{padding:14px 16px;font-size:16px}#letter b,#letter small{font-size:20px}}
 @media(max-height:520px){#letter{padding:8px;font-size:14px;max-height:40dvh}#letter small,#letter b{font-size:16px;margin-top:3px}footer{bottom:4px;padding:8px 10px}#send label{display:none}#intro{top:12px}#intro b{font-size:32px}.hint{font-size:14px}}
+
+main,main.winter,main.village{background:#07162d url(noapte.jpg) center center/cover no-repeat}
+#world{height:min(98dvh,126vw);width:min(174.22dvh,224vw);top:49%;transition:transform 1.15s cubic-bezier(.25,.72,.24,1),top 1.15s cubic-bezier(.25,.72,.24,1)}
+#photo{mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20270%22%20preserveAspectRatio%3D%22none%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223.3%22%2F%3E%3C%2Ffilter%3E%3Cpath%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%20d%3D%22M240%2021%20L257%2062%20267%2078%20284%20106%20307%20149%20321%20177%20344%20211%20320%20216%20320%20237%20147%20237%20147%20214%20130%20212%20162%20169%20178%20140%20199%20104%20217%2072%20Z%22%2F%3E%3C%2Fsvg%3E");mask-size:100% 100%;mask-repeat:no-repeat}
+.village #photo{mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20270%22%20preserveAspectRatio%3D%22none%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223%22%2F%3E%3C%2Ffilter%3E%3Cpath%20fill%3D%22white%22%20filter%3D%22url(%23f)%22%20d%3D%22M240%2063%20L260%20118%20278%20148%20292%20183%20309%20224%20298%20240%20180%20240%20174%20222%20195%20167%20215%20123%20Z%22%2F%3E%3C%2Fsvg%3E")}
+#world:before{content:'';position:absolute;inset:70% 20% 1%;background:radial-gradient(ellipse,#ffe2a978,#ffb3602e 38%,transparent 72%);pointer-events:none}
+#intro{top:max(52px,5dvh);font-size:clamp(17px,3.1vh,25px)}
+#intro b{font-size:clamp(46px,10.5dvh,92px)}
+.open #world{top:59%;transform:translate(-50%,-50%) scale(.49)}
+.open .village #world{top:56%;transform:translate(-50%,-50%) scale(.56)}
+#letter{top:3%;max-height:34dvh;background:none;backdrop-filter:none;padding:0 12px;width:min(64vw,700px);border-radius:0;text-shadow:0 2px 6px #000b;font-weight:600;font-size:clamp(16px,2.7dvh,22px)}
+#letter h1{font-size:clamp(29px,5.7dvh,48px)}
+#letter small{font:400 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:white;margin:6px auto;display:block}
+#letter b{display:block;font:bold italic clamp(33px,8.2dvh,76px)/1.04 Georgia;color:#ffe4a3;margin:1.6dvh 0 0}
+footer{bottom:0;width:100%;padding:14px 14px max(16px,env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:#061024ef;text-align:center;backdrop-filter:none}
+#send,#share{max-width:430px;margin:auto}
+.sendrow input{background:#fff;color:#0c1a32}
+.sendrow input::placeholder{color:#717987}
+.sendrow button{background:#2c814e;color:white}
+@media(max-width:850px){#letter{top:57px;width:98%;max-height:30dvh}#letter b{font-size:min(7vh,13vw);margin:0}#letter h1{font-size:clamp(28px,4.7dvh,40px)}}
+@media(max-aspect-ratio:3/4){main.winter,main.village{background-size:156% 100%}#world{top:54%;width:210vw;height:118.13vw}#intro{top:10%}#gift .hint{left:32%}.open #world{top:57%;transform:translate(-50%,-50%) scale(.72)}.open .village #world{top:53%;transform:translate(-50%,-50%) scale(.83)}}
+@media(max-height:550px){#letter{top:6px;width:62%;max-height:36dvh;font-size:14px}#letter b{font-size:26px;margin:0}#letter h1{font-size:23px;margin:0}#letter small{font-size:13px;margin:0}#intro{top:10px}#intro b{font-size:34px}footer{padding:7px}.open #world{top:56%}}
 </style>
 <main><div id="world"><div id="photo"></div><canvas id="lights"></canvas>
 <button id="gift" disabled><span id="lid"></span><span id="tag">De la:<b></b></span><span class="hint">Atinge cadoul</span></button>
@@ -117,6 +139,6 @@ footer label,#share span{display:block;font-size:16px;margin-bottom:12px}
 <button id="done" aria-label="Închide">×</button><h2 id="playlist-title">Alege muzica</h2>
 <div id="choices"></div>
 <p id="notice" role="status"></p>
-</dialog><script src="app.js?v=7">
+</dialog><script src="app.js?v=8">
 
 </script></html>
