@@ -1,5 +1,5 @@
-<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>O surpriză de Crăciun pentru tine 🎄</title>
-<style>
+<!doctype html><html lang="ro" class="loading"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>O surpriză de Crăciun pentru tine 🎄</title>
+<link rel="modulepreload" href="scene.js?v=1"><link rel="modulepreload" href="forest.js"><link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><style>
 *{box-sizing:border-box}body{margin:0;background:#081737;color:white;text-align:center;font:600 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow:hidden}button,input,textarea,select{font:inherit;border:0;border-radius:10px;padding:12px}button,a,select{cursor:pointer}button,a{color:inherit;background:#243656;text-decoration:none}button:active{scale:.96}button:focus-visible,a:focus-visible{outline:3px solid white}main{position:fixed;inset:0;overflow:hidden}canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 #intro,#letter{position:absolute;top:5%;left:5%;width:90%;text-shadow:0 2px 9px #000,0 1px 18px #000;font-size:clamp(17px,3.2vh,26px);pointer-events:none;overflow-wrap:anywhere}
 .gold{font:bold italic clamp(45px,11vh,96px)/1.12 Georgia,serif;color:#ffe391;text-shadow:0 2px 4px #402314,0 0 22px #ffb456aa,0 3px 25px #000;display:block;margin:0 auto 10px}
@@ -122,8 +122,26 @@ footer{bottom:0;width:100%;padding:14px 14px max(16px,env(safe-area-inset-bottom
 @media(max-width:850px){#letter{top:57px;width:98%;max-height:30dvh}#letter b{font-size:min(7vh,13vw);margin:0}#letter h1{font-size:clamp(28px,4.7dvh,40px)}}
 @media(max-aspect-ratio:3/4){main.winter,main.village{background-size:156% 100%}#world{top:54%;width:210vw;height:118.13vw}#intro{top:10%}#gift .hint{left:32%}.open #world{top:57%;transform:translate(-50%,-50%) scale(.72)}.open .village #world{top:53%;transform:translate(-50%,-50%) scale(.83)}}
 @media(max-height:550px){#letter{top:6px;width:62%;max-height:36dvh;font-size:14px}#letter b{font-size:26px;margin:0}#letter h1{font-size:23px;margin:0}#letter small{font-size:13px;margin:0}#intro{top:10px}#intro b{font-size:34px}footer{padding:7px}.open #world{top:56%}}
+
+#gl{display:none}
+.loading #world{opacity:0}
+.three #gl{display:block;touch-action:none;pointer-events:auto;cursor:grab}
+.three #gl:active{cursor:grabbing}
+.three main{background:#101d39}
+.three #world,.three .open #world{top:0;left:0;transform:none;width:100%;height:100%;transition:none;pointer-events:none}
+.three #world:before,.three #photo,.three #lights,.three #gift:before,.three #lid,.three #tag,.three #star svg{display:none}
+.three #gift,.three #star{box-shadow:none;background:none;filter:none;transform:none;scale:1;transition:none}
+.three #gift .hint,.three #star .hint{left:50%;top:101%;transform:none;font-size:clamp(15px,2.4vh,20px)}
+.three #gift .hint{top:94%}
+.three #gift:after{content:'';position:absolute;inset:23%;border-radius:100%;border:1px solid #fff9;animation:touch 2s infinite;display:none}
+.three .ready #gift:after{display:block}
+.three #intro:before{display:none}
+.three #intro{top:max(45px,5%);padding:0 10px}
+.three #intro b{font-size:clamp(48px,11vh,96px)}
+.three #letter{text-shadow:0 2px 6px #000}
+@media(max-width:600px){.three #intro{top:9%}.three #intro b{font-size:min(19vw,9vh)}.three #intro span{font-size:17px}}
 </style>
-<main><div id="world"><div id="photo"></div><canvas id="lights"></canvas>
+<main><canvas id="gl" aria-label="Scenă 3D de Crăciun"></canvas><div id="world"><div id="photo"></div><canvas id="lights"></canvas>
 <button id="gift" disabled><span id="lid"></span><span id="tag">De la:<b></b></span><span class="hint">Atinge cadoul</span></button>
 <button id="star"><svg viewBox="0 0 100 100"><defs><linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#fff096"/><stop offset="1" stop-color="#f8a72a"/></linearGradient></defs><path d="M50 7 63 35 94 39 71 60 77 91 50 76 22 91 28 60 6 39 37 35Z" fill="url(#gold)" stroke="#fff4b8" stroke-width="3"/><path fill="#fffbd7" d="M50 7V53L37 35Z M50 53L94 39 71 60Z M50 53L22 91 28 60Z"/><path fill="#e28c19" d="M50 7L63 35 50 53Z M50 53L77 91 71 60Z M6 39L28 60 50 53Z"/><path fill="#fff5aa" d="M50 53L50 76 77 91Z"/></svg><span class="hint">Atinge steaua</span></button></div>
 
@@ -139,6 +157,6 @@ footer{bottom:0;width:100%;padding:14px 14px max(16px,env(safe-area-inset-bottom
 <button id="done" aria-label="Închide">×</button><h2 id="playlist-title">Alege muzica</h2>
 <div id="choices"></div>
 <p id="notice" role="status"></p>
-</dialog><script src="app.js?v=8">
+</dialog><script src="app.js?v=9">
 
 </script></html>

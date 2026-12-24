@@ -1,3 +1,4 @@
+let scene3D=null;
 const bells='https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a6/Windglockenspiel.Koshi.ogg/Windglockenspiel.Koshi.ogg.mp3';
 const $=q=>document.querySelector(q), world=$('#world'),star=$('#star'),gift=$('#gift'),lights=$('#lights'),lc=lights.getContext('2d'),audio=$('audio'),settings=$('#settings'),dialog=$('dialog'),mute=$('#mute'),params=new URLSearchParams(location.search);
 const defaults={tree:'brad',sender:'Coco',headline:'Crăciun fericit!',wish:'Să ai mereu lumină, pace și iubire în viață!',music:'jingle.wav'}
@@ -12,7 +13,7 @@ function render(c){
  gift.style.left=gx*100+'%';gift.style.top=gy*100+'%';
  let name=(params.get('de')?.trim()||c.sender).slice(0,32);
  fit($('#intro b'),name,8);fit($('#letter b'),name,8);
- $('#tag b').textContent=name;$('#tag b').style.fontSize=Math.min(3,17/name.length)+'vh';
+ scene3D?.setTheme(name,village,en);$('#tag b').textContent=name;$('#tag b').style.fontSize=Math.min(3,17/name.length)+'vh';
  $('#letter h1').textContent=en?'Merry Christmas!':c.headline;
  $('#letter span').textContent=en?'May your days be filled with light, peace and love!':c.wish;
  $('#letter small').textContent=en?'with love,':'cu drag,';
@@ -81,6 +82,12 @@ function illuminate(now,a,fast){
 function animate(now){
  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const t=fast?10:(now-start)/1000;
+ if(scene3D){
+  scene3D.frame(now,stage,t,fast,star,gift);
+  if(stage===1&&t>=6.9){stage=2;document.body.className='ready';gift.disabled=false}
+  if(stage===3&&t>2.65){$('#letter').hidden=$('footer').hidden=false}
+  requestAnimationFrame(animate);return
+ }
  const a=stage===1?ease(t/1.85):stage?1:0;
  if(stage===1&&t>=1.85){
    stage=2;document.body.className='ready';gift.disabled=false;
@@ -177,7 +184,15 @@ async function boot(){
   config.headline=params.get('titlu')?.trim().slice(0,55)||config.headline;
   config.wish=params.get('urare')?.trim().slice(0,150)||config.wish;
  }
- render(config);setupChoices();requestAnimationFrame(animate);
+ render(config);setupChoices();
+ try{
+  const {winter}=await import('./scene.js?v=1');
+  scene3D=winter($('#gl'));
+  render(config);scene3D.frame(0,0,0,false,star,gift);
+  document.documentElement.classList.add('three');
+ }catch(e){scene3D=null;console.error(e)}
+ document.documentElement.classList.remove('loading');
+ requestAnimationFrame(animate);
  if(location.hash==='#admin'||params.has('admin')){$('#admin').hidden=false;admin()}
 }
 boot()
