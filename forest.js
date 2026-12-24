@@ -12,30 +12,31 @@ export function pine(sparse=false){
  const pos=[],rgb=[];
  function blade(ax,ay,az,bx,by,bz,wx,wy,wz,L,frost){
   pos.push(ax+wx,ay+wy,az+wz, ax-wx,ay-wy,az-wz,bx,by,bz);
-  const c=frost?[.32,.42,.55]:[.046,.164,.065];
+  const c=frost?[.32,.42,.55]:[.022,.094,.058];
   for(let n of [.38,.73,1.3])rgb.push(c[0]*L*n,c[1]*L*n,c[2]*L*n)
  }
- const levels=sparse?15:29;
+ const levels=sparse?15:24;
  for(let l=0;l<levels;l++){
   let h=(l+.8)/levels,y=5.75-h*4.85,N=Math.floor((sparse?7:9)+h*(sparse?6:14));
   for(let j=0;j<N;j++){
    let a=(j+random()*.46)*TAU/N+l*2.39,c=cos(a),s=sin(a);
-   let radius=(.09+1.68*pow(h,.88))*(.78+random()*.3),drop=radius*(.21+random()*.17);
-   let lum=.19+random()*.76,steps=sparse?7:12;
+   let radius=(.09+1.68*pow(h,.88))*(.68+random()*.42),drop=radius*(.23+random()*.22);
+   if(!sparse&&h>.76&&c>.54&&Math.abs(radius*s)<1.17){radius*=.8;drop*=.43}
+   let lum=.135+random()*.84,steps=sparse?7:12;
    for(let p=0;p<steps;p++){
-    let t=p/steps,r=radius*t,X=r*s,Y=y-drop*t+.08*t*t*t,Z=r*c;
+    let t=p/steps,r=radius*t,X=r*s,Y=y-drop*t+.115*t*t*t,Z=r*c;
     let size=(.07+.31*radius)*(1-.68*t);
     for(let side of [-1,1]){
-     let x=size*(s+side*c*.78),z=size*(c-side*s*.78),dy=size*(random()*.7-.32)+.03;
+     let x=size*(s+side*c*.78),z=size*(c-side*s*.78),dy=size*(random()*.69-.67)+.035;
      let light=lum*(.24+.85*t);
-     blade(X,Y,Z,X+x,Y+dy,Z+z,.062*c,.052,-.062*s,light*.55,false);
-     let count=sparse?2:11;
+     blade(X,Y,Z,X+x,Y+dy,Z+z,.035*c,.023,-.035*s,light*.55,false);
+     let count=sparse?2:16;
      for(let k=0;k<count;k++){
-      let m=k/count,u=side*(k%2?1:-1),length=(.035+size*.22)*(1-.32*m);
+      let m=k/count,u=side*(k%2?1:-1),length=(.05+size*.29)*(1-.32*m);
       let i=X+x*m,q=Y+dy*m,b=Z+z*m;
       let dx=length*(s+u*c*1.35),dz=length*(c-u*s*1.35);
-      let f=random()<.035&&dy>0;
-      blade(i,q,b,i+dx,q+length*(random()-.28),b+dz,.012*s,.012,-.012*c,light*(.4+random()),f)
+      let f=random()<.125&&dy>-.12;
+      blade(i,q,b,i+dx,q+length*(random()-.28),b+dz,.009*s,.009,-.009*c,light*(.4+random()),f)
      }
     }
    }
@@ -73,7 +74,7 @@ export function sky(scene){
  float wave=x+.012*sin(13.*x+t)+.021*sin(y*5.+t);
  float bands=.52+.19*sin(33.*wave)+.11*sin(69.*wave+t)+.07*sin(144.*wave)+.05*sin(253.*wave);
  float curtain=smoothstep(arc-.018,arc+.022,y)*exp(-max(0.,y-arc)*9.)*bands*(.72+.28*sin(x*6.-t));
- sky+=curtain*vec3(.14,.52,.36);
+ sky+=curtain*vec3(.14,.69,.49);
  vec2 p=vec2(x,asin(y))*55.;float h=hash(floor(p));
  sky+=vec3(smoothstep(.90,1.,h)*(1.-smoothstep(.01,.072,length(fract(p)-.5)))*(.72+.24*sin(time*1.4+500.*h)));
  float r=distance(n,normalize(vec3(-.235,.33,-1.)));
@@ -89,9 +90,9 @@ export function sky(scene){
  varying vec3 wp;uniform float lit;
  void main(){
  float r=length(wp.xz-vec2(0.,1.4));
- vec3 c=mix(vec3(.225,.247,.46),vec3(.075,.115,.28),smoothstep(1.,24.,length(wp.xz)));
+ vec3 c=mix(vec3(.175,.208,.42),vec3(.075,.115,.28),smoothstep(1.,24.,length(wp.xz)));
  c+=wp.y*.045;
- c+=vec3(.42,.27,.11)*exp(-r*r*.133)*(.62+lit*.74);
+ c+=vec3(.42,.27,.11)*exp(-r*r*.133)*(.32+lit*.42);
  c+=vec3(.46,.29,.12)*exp(-.2*distance(wp.xz,vec2(-5.,-6.))*distance(wp.xz,vec2(-5.,-6.)));
  c*=1.-.49*exp(-dot(wp.xz,wp.xz)*.62);
  c+=.008*fract(sin(dot(gl_FragCoord.xy,vec2(13.13,77.7)))*43521.);
