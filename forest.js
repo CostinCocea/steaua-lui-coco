@@ -97,14 +97,14 @@ export function sky(scene){
  c+=.008*fract(sin(dot(gl_FragCoord.xy,vec2(13.13,77.7)))*43521.);
  gl_FragColor=vec4(c,1.);}`}));
  ground.rotation.x=-PI/2;scene.add(ground);
- const trees=pine(true),mat=new T.MeshBasicMaterial({color:0x0b1328});
+ const trees=pine(true),mat=new T.MeshBasicMaterial({color:0x0b1328,side:T.DoubleSide});
  const line=new T.InstancedMesh(trees,mat,45),dummy=new T.Object3D();
  for(let i=0;i<45;i++){
   const a=i/45*TAU,r=(cos(a)>.65?30:15)+random()*15,k=.45+random()*1.08;
   dummy.position.set(sin(a)*r,-.6,cos(a)*r);dummy.scale.set(k*.88,k,k*.88);dummy.rotation.y=a;dummy.updateMatrix();line.setMatrixAt(i,dummy.matrix)
  }
  scene.add(line);
- const near=new T.InstancedMesh(trees,new T.MeshBasicMaterial({color:0x040918}),6);
+ const near=new T.InstancedMesh(trees,new T.MeshBasicMaterial({color:0x040918,side:T.DoubleSide}),6);
  [[-7.6,-5,1.22],[7.6,-5,1.13],[-5.7,-10,.85],[-4.5,-11,1],[4.4,-13,.68],[11,1,1.3]].forEach(([x,z,k],i)=>{dummy.position.set(x,-.25,z);dummy.scale.set(k*.83,k,k*.83);dummy.updateMatrix();near.setMatrixAt(i,dummy.matrix)});
  scene.add(near);
  return (time,lit,cam)=>{dome.position.copy(cam.position);skyMat.uniforms.time.value=time;ground.material.uniforms.lit.value=lit}

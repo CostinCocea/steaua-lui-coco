@@ -186,7 +186,7 @@ async function boot(){
  }
  render(config);setupChoices();
  try{
-  const {winter}=await import('./scene.js?v=3');
+  const {winter}=await import('./scene.js?v=4');
   scene3D=winter($('#gl'));
   render(config);scene3D.frame(0,0,0,false,star,gift);
   document.documentElement.classList.add('three');

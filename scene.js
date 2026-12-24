@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pine,sky,flakes} from './forest.js?v=3';
+import {pine,sky,flakes} from './forest.js?v=4';
 const {sin,cos,PI}=Math,tau=PI*2,V=T.Vector3;
 const mix=(a,b,k)=>a+(b-a)*k,cap=x=>Math.min(1,Math.max(0,x)),smooth=x=>cap(x)**2*(3-2*cap(x));
 export function winter(canvas){
@@ -97,7 +97,7 @@ export function winter(canvas){
    }
    add(new T.PlaneGeometry(.69,.343),new T.MeshBasicMaterial({map:tag,transparent:true}),group,0,.33,depth/2+.011);
    const spots=new T.InstancedMesh(new T.SphereGeometry(.014,6,5),gold,44);
-   for(let i=0;i<44;i++){dummy.position.set(((i%11)-5)*.084,.07+Math.floor(i/11)*.158,depth/2+.003);dummy.scale.set(1,1.35,1);dummy.updateMatrix();spots.setMatrixAt(i,dummy.matrix)}
+   for(let i=0;i<44;i++){dummy.position.set(((i%11)-5)*.084,.07+Math.floor(i/11)*.158,depth/2+.003);if(Math.abs(dummy.position.x)<.36&&Math.abs(dummy.position.y-.33)<.19)dummy.scale.setScalar(0);else dummy.scale.set(1,1.35,1);dummy.updateMatrix();spots.setMatrixAt(i,dummy.matrix)}
    group.add(spots);
    return {group,lid,shine:glow(group,0,h+.075,.42,1.14,0xffc46a,0)}
   }
