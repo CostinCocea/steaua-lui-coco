@@ -21,7 +21,19 @@ export function pine(sparse=false){
   for(let j=0;j<N;j++){
    let a=(j+random()*.46)*TAU/N+l*2.39,c=cos(a),s=sin(a);
    let radius=(.09+1.68*pow(h,.88))*(.68+random()*.42),drop=radius*(.23+random()*.22);
-   if(!sparse&&h>.76&&c>.54&&Math.abs(radius*s)<1.17){radius*=.8;drop*=.43}
+   if(!sparse){
+    drop=Math.min(drop,Math.max(.06,y-.94));
+    // Solid tapered wood beneath each spray. Two rings per section.
+    function joint(t,k){
+     const u=t*radius,w=(.009+.028*h)*(1-.88*t),a=k*TAU/5;
+     return [u*s+w*c*cos(a),y-drop*t+.115*t*t*t+w*sin(a),u*c-w*s*cos(a)]
+    }
+    for(let section=0;section<3;section++)for(let k=0;k<5;k++){
+     const a=joint(section/3,k),b=joint(section/3,k+1),d=joint((section+1)/3,k),e=joint((section+1)/3,k+1);
+     pos.push(...a,...b,...d,...d,...b,...e);
+     for(let v=0;v<6;v++)rgb.push(.064,.029,.012)
+    }
+   }
    let lum=.135+random()*.84,steps=sparse?7:12;
    for(let p=0;p<steps;p++){
     let t=p/steps,r=radius*t,X=r*s,Y=y-drop*t+.115*t*t*t,Z=r*c;
@@ -56,6 +68,10 @@ export function pine(sparse=false){
    pos.push(x,-1,z,u,-1,v,x,2,z,u,-1,v,u,2,v,x,2,z);
    for(let q=0;q<18;q++)rgb.push(1)
   }
+ }
+ if(!sparse)for(let i=0;i<pos.length;i+=3){
+  const r=Math.hypot(pos[i],pos[i+2]);
+  if(r>1.02&&pos[i+1]<.94)pos[i+1]=.94+(pos[i+1]-.94)*.14;
  }
  const g=geom(pos,rgb);g.computeVertexNormals();return g
 }

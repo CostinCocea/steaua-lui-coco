@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pine,sky,flakes} from './forest.js?v=5';
+import {pine,sky,flakes} from './forest.js?v=6';
 const {sin,cos,PI}=Math,tau=PI*2,V=T.Vector3;
 const mix=(a,b,k)=>a+(b-a)*k,cap=x=>Math.min(1,Math.max(0,x)),smooth=x=>cap(x)**2*(3-2*cap(x));
 export function winter(canvas){
@@ -63,7 +63,7 @@ export function winter(canvas){
  const ball=new T.InstancedMesh(new T.SphereGeometry(1,24,16),ballMat,65),caps=new T.InstancedMesh(new T.CylinderGeometry(.026,.034,.057,8),paint(0xc28b33),65);
  const dummy=new T.Object3D();fir.add(ball,caps);
  for(let i=0;i<65;i++){
-  const h=Math.sqrt((i+.6)/66),a=2.399963*i+.54,r=.088+1.76*h,y=5.77-5.31*h,size=.087+.051*h+.033*sin(i*25);
+  const h=Math.sqrt((i+.6)/66),a=2.399963*i+.54,r=.088+1.76*h,y=5.77-4.77*h,size=.087+.051*h+.033*sin(i*25);
   dummy.position.set(sin(a)*r,y,cos(a)*r);dummy.scale.setScalar(size);dummy.updateMatrix();ball.setMatrixAt(i,dummy.matrix);
   ornaments.push(i%palette.length);ball.setColorAt(i,new T.Color(palette[i%palette.length]));
   dummy.position.y+=size+.013;dummy.scale.setScalar(1);dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix)
@@ -73,7 +73,7 @@ export function winter(canvas){
  const mats=colors.map(flat);
  for(let i=0;i<212;i++){
   const h=Math.sqrt((i+8)/221),a=h*32+.6,r=.123+1.79*h;
-  const x=r*sin(a),z=r*cos(a),y=5.81-5.25*h;
+  const x=r*sin(a),z=r*cos(a),y=5.81-4.90*h;
   const bulb=add(bulbGeo,mats[i%8],garland,x,y,z);
   bulbs.push([bulb,glow(garland,x,y,z,.39,colors[i%8],.5),h])
  }
@@ -186,9 +186,18 @@ export function winter(canvas){
   camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.7,devicePixelRatio,Math.sqrt(2350000/(w*h))));renderer.setSize(w,h,false)
  }
  resize();addEventListener('resize',resize);
- let angle=0,aim=0,down=null;
- canvas.onpointerdown=e=>{down=[e.clientX,aim];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{const limit=Math.min(.78,.68*camera.aspect);if(down)aim=Math.max(-limit,Math.min(limit,down[1]+(down[0]-e.clientX)*2/innerWidth))};
+ let angle=0,aim=0,down=null,turn=0,target=0,last=0;
+ canvas.tabIndex=0;
+ canvas.setAttribute('aria-label','Brad 3D rotativ. Trage stânga sau dreapta ori folosește săgețile.');
+ canvas.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();target+=(e.key==='ArrowLeft'?-1:1)*PI/6
+  }
+ };
+ canvas.onpointerdown=e=>{down=[e.clientX,aim,target,Math.abs(e.clientX-innerWidth*.5)<Math.min(innerHeight*.37,innerWidth*.46)&&e.clientY<innerHeight*.76];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!down)return;
+ if(down[3]){target=down[2]+(e.clientX-down[0])*tau/Math.min(innerWidth,innerHeight*.9);return}
+ const limit=Math.min(.78,.68*camera.aspect);aim=Math.max(-limit,Math.min(limit,down[1]+(down[0]-e.clientX)*2/innerWidth))};
  canvas.onlostpointercapture=()=>down=null;
  function project(button,point,pxSize){
   const v=point.clone().project(camera),sz=Math.max(50,pxSize*innerHeight/(2*Math.tan(camera.fov*PI/360)*point.distanceTo(camera.position)));
@@ -232,6 +241,10 @@ export function winter(canvas){
   const dist=mix(mix(mix(9.75,12.27,pull),7.65,zoom),20.65*wide+1.0,end)+.94*reveal;
   if(stage===1||stage===3)aim*=.91;
   if(stage===2)aim=Math.max(-.35,Math.min(.35,aim));
+  const dt=last?Math.min(.07,(now-last)/1000):0;last=now;
+  if(!fast&&!down)target+=dt*(.126*(1-zoom)+.055*end);
+  turn+=(target-turn)*(fast?1:1-Math.exp(-14*dt));
+  fir.rotation.y=turn+smooth(q)*tau;
   angle+=(aim-angle)*.105;
   const room=Math.min(1,camera.aspect/.94);
   const drift=fast?0:room*(.31*sin(t*.39)*(1-zoom)+.112*sin(t*.65)*zoom*(1-end));
@@ -241,7 +254,7 @@ export function winter(canvas){
   camera.position.set(sin(az)*dist,y,cos(az)*dist);
   camera.lookAt((.72-.10*room)*zoom*(1-end)+.38*reveal-.09*portrait*(1-pull),focus,0);camera.updateMatrixWorld();
   updateSky(t,q,camera);snow(t);
-  star.position.copy(flight(q,t));star.rotation.set(.16*(1-q),az+.46*sin(t*1.7)+.62*sin(q*tau*2),.12*sin(t*2)*(1-q));const landing=stage===1?Math.exp(-((elapsed-7.5)**2)/.17):0;
+  star.position.copy(flight(q,t));star.rotation.set(.16*(1-q),az+.46*sin(t*1.7)+q*.32*sin(turn)+.62*sin(q*tau*2),.12*sin(t*2)*(1-q));const landing=stage===1?Math.exp(-((elapsed-7.5)**2)/.17):0;
   star.scale.setScalar(1+.2*landing);radiance.material.opacity=.75+.15*sin(t*3)+1.2*landing;
   magic.position.copy(star.position);magic.intensity=1.65+sin(t*3)*.65;warm.intensity=1+q*4.3;
   for(let i=0;i<sparks.length;i++){
