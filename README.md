@@ -12,3 +12,7 @@ Melodii instrumentale redate din partituri aflate în domeniul public, fără î
 - Franz Gruber, [Stille Nacht](https://hymnary.org/hymn/HCNO1912/515), melodie, Hymns of the Church, 1912, nr. 515.
 
 Scena 3D folosește Three.js r175, distribuit local cu licența MIT din THREE-LICENSE.txt. Trage orizontal pentru a schimba perspectiva. Pentru browsere fără WebGL 2 se păstrează varianta ilustrată.
+
+Modelul din `spruce.js` și încadrarea scenei au ca referință vizuală și tehnică [VivaTok x7](https://vivatok.com/x7/Coco). Ramurile, zăpada, reflexiile și ornamentele se generează local, cu poziții reproductibile. Cu mouse-ul sau pe ecranul tactil, trage de brad pentru a-l roti și de marginea scenei pentru a schimba perspectiva. Săgețile stânga/dreapta rotesc bradul când acesta are focus.
+
+`passes.js` include modulele EffectComposer, RenderPass, UnrealBloomPass și OutputPass din distribuția oficială Three.js r175, sub aceeași licență MIT.
