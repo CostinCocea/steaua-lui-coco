@@ -30,17 +30,36 @@ dialog{background:#101f3b;color:white;border:1px solid #abc5ff44;border-radius:2
 #gift:disabled,#star:disabled{opacity:1}
 #letter{scrollbar-width:thin}
 #quick{margin:8px 0}
+
+#world{will-change:transform}
+#photo:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 48% 86%,#ffb14954,transparent 23%);mix-blend-mode:screen}
+#aurora{position:absolute;inset:-10% -15% 50%;background:repeating-linear-gradient(104deg,#42ead600 0%,#81e1ff20 2%,#66ffcd66 4%,transparent 7%,#50ffeb15 8%,transparent 11%);mask-image:radial-gradient(ellipse at 50% 20%,transparent 20%,black 55%,transparent 72%);filter:blur(14px);mix-blend-mode:screen;opacity:.72;animation:drift 13s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translateX(6%) skew(-9deg) scaleY(1.15);opacity:.43}}
+#skyMoon{position:absolute;left:calc(50% - min(40vw,44vh));top:17%;width:min(9vw,6.6vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 35%,#fff,#fffbeb 50%,#ddeaff 90%);box-shadow:0 0 15px 6px #fff9,0 0 56px 26px #a5baff88,0 0 90px 40px #94caff33;opacity:.93;pointer-events:none}
+#land:after{display:none}
+#star:before{content:'';position:absolute;inset:11%;border:1px solid #fff9;box-shadow:0 0 14px #ffe29288;animation:touch 2s infinite;border-radius:50%}
+@keyframes touch{from{scale:.68;opacity:1}to{scale:1.55;opacity:0}}
+#star:disabled:before{display:none}
+#star svg{filter:drop-shadow(0 3px 1px #bc6e0d)}
+#star .hint,.ready #gift .hint{font-weight:700;letter-spacing:.01em;text-shadow:0 1px 5px #000,0 0 14px #ffbd51}
+#gift{background:linear-gradient(90deg,#660a0a,#b61e19 41%,#ab6e1d 42%,#ffe297 50%,#c68722 59%,#9f1112 60%,#7d0b08 87%,#4c0708 88%,#75070b);box-shadow:0 3px 12px #16060788,inset 0 4px 16px #2b060477}
+#tag{background:linear-gradient(125deg,#ffe5ba,#fff4d8 44%,#e5bd82);border:1px solid #8a531f}
+#lid{background:linear-gradient(90deg,#96120a,#e3412e 41%,#ffe494 42%,#d89c38 59%,#b51e0f 60%,#9e0c08 87%,#6e0804 88%);border-top:1px solid #ffb07899}
+nav button{display:grid;place-items:center}
+#mute.playing{color:#ffdc94;border-color:#ffe8b299;box-shadow:0 0 15px #fbb95077}
+@media(max-width:600px){#skyMoon{top:29%;left:7%}#intro{top:7%}#intro b{font-size:min(19vw,10vh)}#letter{top:7%}#letter b{font-size:min(15vw,8vh)}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
 </style>
 <main><div id="sky"></div><div id="land"></div><div id="world"><div id="photo"></div><canvas id="lights"></canvas>
 <button id="gift" disabled><span id="lid"></span><span id="tag">De la:<b></b></span><span class="hint">Atinge cadoul 🎁</span></button>
-<button id="star"><svg viewBox="0 0 100 100"><defs><linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#fff096"/><stop offset="1" stop-color="#f8a72a"/></linearGradient></defs><path d="M50 7 63 35 94 39 71 60 77 91 50 76 22 91 28 60 6 39 37 35Z" fill="url(#gold)" stroke="#fff4b8" stroke-width="3"/><path fill="#fff7" d="M50 7V53L6 39 37 35M50 53 94 39 71 60M50 53 22 91 50 76"/></svg><span class="hint">Atinge steaua ✨</span></button></div>
-<canvas id="snow"></canvas>
+<button id="star"><svg viewBox="0 0 100 100"><defs><linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#fff096"/><stop offset="1" stop-color="#f8a72a"/></linearGradient></defs><path d="M50 7 63 35 94 39 71 60 77 91 50 76 22 91 28 60 6 39 37 35Z" fill="url(#gold)" stroke="#fff4b8" stroke-width="3"/><path fill="#fffbd7" d="M50 7V53L37 35Z M50 53L94 39 71 60Z M50 53L22 91 28 60Z"/><path fill="#e28c19" d="M50 7L63 35 50 53Z M50 53L77 91 71 60Z M6 39L28 60 50 53Z"/><path fill="#fff5aa" d="M50 53L50 76 77 91Z"/></svg><span class="hint">Atinge steaua ✨</span></button></div>
+<div id="aurora"></div><div id="skyMoon"></div><canvas id="snow"></canvas>
 <section id="intro"><b class="gold"></b><span>ți-a lăsat o surpriză de Crăciun 🎄</span></section>
 <section id="letter" hidden><h1 class="gold"></h1><span></span><small>cu drag,</small><b class="gold"></b></section>
 <footer hidden><form id="send">💙 Trimite-o cu numele tău<div id="arrows">👇👇👇👇</div><input required maxlength="32" placeholder="👉 Numele tău aici" aria-label="Numele tău"> <button>👉 OK</button></form>
 <section id="share" hidden>Acesta e bradul tău 🎄<div id="links"><a target="_blank" rel="noopener">WhatsApp</a><a target="_blank" rel="noopener">Facebook</a><button id="copy">Copiază linkul</button></div><input readonly hidden id="url"></section></footer></main>
 <nav><button id="mute" hidden aria-label="Muzică">♫</button><button id="again" aria-label="Reia" hidden>↻</button><button id="lang" aria-label="Limbă"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="vertical-align:middle"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></svg></button></nav>
-<button id="admin" hidden>Admin</button><dialog><button id="close">×</button><h2>Admin</h2><form id="settings"><label>Brad<select name="tree"><option value="brad">Aurora boreală</option><option value="sat">Satul de munte</option></select></label><label>Semnătură implicită<input name="sender" maxlength="32" required></label><label>Titlu<input name="headline" maxlength="55" required></label><label>Urare<textarea name="wish" rows="2" maxlength="150" required></textarea></label><label>Muzică de fundal<input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg" id="track"></label><audio controls loop hidden></audio><button type="button" id="remove">Fără muzică</button><p><button id="quick" type="button">Copiază linkul personalizat</button><input id="quickLink" readonly hidden></p><p><small id="status"></small></p><button id="save">Salvează setările</button> <a style="display:inline-block;margin-top:8px;padding:12px;border-radius:10px" id="upload" target="_blank" rel="noopener" href="https://github.com/CostinCocea/steaua-lui-coco/upload/main" hidden>Publică pe GitHub ↗</a></form></dialog>
-<script src="app.js?v=3">
+<button id="admin" hidden>Admin</button><dialog><button id="close">×</button><h2>Admin</h2><form id="settings"><label>Brad<select name="tree"><option value="brad">Aurora boreală</option><option value="sat">Satul de munte</option></select></label><label>Semnătură implicită<input name="sender" maxlength="32" required></label><label>Titlu<input name="headline" maxlength="55" required></label><label>Urare<textarea name="wish" rows="2" maxlength="150" required></textarea></label><label>Muzică de fundal<input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg" id="track"></label><audio preload="auto" controls loop hidden></audio><button type="button" id="remove">Fără muzică</button><p><button id="quick" type="button">Copiază linkul personalizat</button><input id="quickLink" readonly hidden></p><p><small id="status"></small></p><button id="save">Salvează setările</button> <a style="display:inline-block;margin-top:8px;padding:12px;border-radius:10px" id="upload" target="_blank" rel="noopener" href="https://github.com/CostinCocea/steaua-lui-coco/upload/main" hidden>Publică pe GitHub ↗</a></form></dialog>
+<script src="app.js?v=4">
 
 </script></html>

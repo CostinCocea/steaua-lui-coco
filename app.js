@@ -29,41 +29,81 @@ function render(c){
  $('#share').firstChild.data=en?'This is your tree 🎄':'Acesta e bradul tău 🎄';
  $('#copy').textContent=en?'Copy link':'Copiază linkul';
 }
+let pausedByVisitor=false;
+audio.volume=.72;
 function music(src){
  audio.pause();audio.removeAttribute('src');if(src)audio.src=src;audio.hidden=mute.hidden=!src;
+ pausedByVisitor=false;
 }
-audio.onplay=()=>mute.textContent='Ⅱ';audio.onpause=()=>mute.textContent='♫';
-mute.onclick=()=>audio.paused?audio.play().catch(()=>alert('Fișierul audio nu poate fi redat.')):audio.pause();
+function indicate(playing){
+ mute.textContent=playing?'Ⅱ':'♫';
+ mute.classList.toggle('playing',playing);
+ mute.setAttribute('aria-label',playing?'Pune muzica pe pauză':'Pornește muzica');
+ mute.title=mute.getAttribute('aria-label');
+}
+audio.onplay=()=>indicate(true);
+audio.onpause=()=>indicate(false);
+async function playMusic(){
+ if(audio.hasAttribute('src')&&audio.paused&&!pausedByVisitor){
+  try{await audio.play()}catch{indicate(false);mute.title='Apasă pentru a porni muzica'}
+ }
+}
+mute.onclick=()=>{
+ pausedByVisitor=!audio.paused;
+ if(pausedByVisitor)audio.pause();else playMusic()
+};
 function glow(c,x,y,r,color){
  c.fillStyle=color;c.shadowColor=color;c.shadowBlur=r*3;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0
+}
+
+// Cache small luminous sprites. The garlands use the tree's projected radius at each height.
+const bulbs=['#ffbb51','#ffe5a0','#fff2c2','#ef7e89','#75eaca','#98ceff'].map(color=>{
+ const b=document.createElement('canvas');b.width=b.height=96;
+ const c=b.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,48);
+ for(let [k,v] of [[0,'white'],[.085,'#fffed9'],[.13,color],[.24,color+'80'],[.5,color+'2a'],[1,color+'00']])g.addColorStop(k,v);
+ c.fillStyle=g;c.fillRect(0,0,96,96);return b
+});
+function illuminate(now,a,fast){
+ lc.clearRect(0,0,1440,810);lc.globalCompositeOperation='lighter';
+ const tick=fast?0:now/1000;
+ for(let i=0;i<195;i++){
+   let h=(i+1)/196,angle=h*34.8+.65,z=Math.cos(angle);
+   if(z<-.12)continue;
+   let px=720+Math.sin(angle)*width*1440*(.032+h*.885);
+   let py=810*(tip+.048+(base-tip-.086)*h+(.01+.025*h)*z);
+   let pulse=.5+.5*Math.sin(i*42.1+tick*(1.9+i%3*.47));
+   let lit=clamp((a+h-1)*11),strength=(.39+.61*lit)*(.66+.34*pulse);
+   let diameter=(25+30*h+11*z+15*pulse)*(.63+lit*.57);
+   lc.globalAlpha=strength;
+   lc.drawImage(bulbs[lit>.1&&i%3===0?3+(i%7)%3:i%3],px-diameter/2,py-diameter/2,diameter,diameter);
+   if(pulse>.96&&i%4===0){
+    lc.globalAlpha=(pulse-.96)*18;
+    lc.fillStyle='#ffefb9';lc.fillRect(px-.6,py-10,1.2,20);lc.fillRect(px-7,py-.6,14,1.2)
+   }
+ }
+ lc.globalAlpha=1;
 }
 function animate(now){
  let dt=Math.min(.05,(now-last)/1000);last=now;
  let t=(now-start)/1000,fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(fast)t+=20;
- let a=stage===1?ease(t/4.7):stage?1:0,b=stage===2?ease((t-5)/3):stage>2?1:0,u=stage===3?ease(t/2.5):0;
- if(stage===1&&t>5){stage=2;start=now;t=0}
- if(stage===2&&t>3){document.body.className='ready';gift.disabled=false}
+ let a=stage===1?ease(t/3.6):stage?1:0,b=stage===2?ease((t-3.8)/2.1):stage>2?1:0,u=stage===3?ease(t/2.5):0;
+ if(stage===1&&t>3.8){stage=2;start=now;t=0}
+ if(stage===2&&t>2.1){document.body.className='ready';gift.disabled=false}
  let aspect=innerWidth/innerHeight,scale=Math.min(1,aspect/.9+.25);
- let zoom=mix(mix(1.13,1,a),1.42,b)*scale;
+ let zoom=mix(mix(1.035,1,a),1.42,b)*scale;
  zoom=mix(zoom,.38/(base-tip),u);
  let x=mix(.5,.53-(gx-.5)*zoom*1.778/aspect,b);x=mix(x,.5,u);
- let y=mix(mix(.435,.54,a),.63-(gy-.5)*zoom,b);y=mix(y,.407+(.5-tip)*zoom,u);
+ let y=mix(mix(.47,.54,a),.63-(gy-.5)*zoom,b);y=mix(y,.407+(.5-tip)*zoom,u);
  world.style.transform='translate(-50%,-50%) translate('+(x-.5)*innerWidth+'px,'+(y-.5)*innerHeight+'px) scale('+zoom+')';
- $('#photo').style.filter='brightness('+(.68+.35*a)+')';
- star.style.top=(mix(.827,tip,a))*100+'%';star.style.left=(mix(.46,.5,a)+.16*Math.sin(a*16)*Math.sin(a*Math.PI)) *100+'%';
- star.style.scale=1-.19*a;star.style.rotate=(a*720)+'deg';
- lc.clearRect(0,0,1440,810);
- if(stage)for(let i=0;i<130;i++){
- let h=i/130;if(h<1-a)continue;
- let angle=h*32,z=Math.cos(angle);if(z<-.15)continue;
- let px=720+Math.sin(angle)*width*1440*h*.95,py=810*(tip+.048+(base-tip-.075)*h+.023*z);
- glow(lc,px,py,3.8+1.4*Math.sin(i+now*.004),['#fff6b0','#ffeec8','#93eeff','#ff9fc6','#bdffbc'][i%5])
- }
+ $('#photo').style.filter='brightness('+(.83+.27*a)+')';
+ star.style.top=(mix(.827,tip,a))*100+'%';star.style.left=(mix(.46,.5,a)+.127*Math.sin(a*15)*Math.sin(a*Math.PI)) *100+'%';
+ star.style.scale=1-.19*a;star.style.rotate=(a*360)+'deg';
+ illuminate(now,a,fast);
  ctx.clearRect(0,0,innerWidth,innerHeight);
  for(let f of flakes){
  if(!fast){f[1]+=dt*(13+f[2]*18);f[0]+=dt*(6+9*Math.sin(now/1800+f[1]/100));if(f[1]>innerHeight)f[1]=0;if(f[0]>innerWidth)f[0]=0}
- ctx.fillStyle='rgba(233,246,255,.62)';ctx.beginPath();ctx.arc(f[0],f[1],f[2],0,7);ctx.fill()
+ ctx.fillStyle='rgba(233,246,255,'+(.31+.15*f[2])+')';ctx.beginPath();ctx.arc(f[0],f[1],f[2],0,7);ctx.fill()
  }
  if(stage===3&&!fast&&now>next){
  next=now+750;let fx=(.1+.8*Math.random())*innerWidth,fy=(.08+.39*Math.random())*innerHeight,c=['#ffdc82','#ff90a2','#98e4ff'][Math.floor(Math.random()*3)];
@@ -75,8 +115,8 @@ function animate(now){
  if(stage===3&&t>2.6){$('#letter').hidden=$('footer').hidden=false}
  requestAnimationFrame(animate)
 }
-star.onclick=()=>{stage=1;start=performance.now();star.disabled=true;$('#intro').hidden=$('#star .hint').hidden=$('#lang').hidden=true;$('#again').hidden=false;if(audio.hasAttribute('src'))audio.play().catch(()=>{})}
-gift.onclick=()=>{stage=3;start=performance.now();gift.disabled=true;document.body.className='open'}
+star.onclick=()=>{stage=1;start=performance.now();star.disabled=true;$('#intro').hidden=$('#star .hint').hidden=$('#lang').hidden=true;$('#again').hidden=false;playMusic()}
+gift.onclick=()=>{playMusic();stage=3;start=performance.now();gift.disabled=true;document.body.className='open'}
 $('#again').onclick=()=>location.reload();
 $('#lang').onclick=()=>{en=!en;render(config)};
 $('#send').onsubmit=e=>{
