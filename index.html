@@ -108,7 +108,7 @@ footer label,#share span{display:block;font-size:16px;margin-bottom:12px}
 <section id="intro"><b class="gold"></b><span>ți-a lăsat o surpriză de Crăciun</span></section>
 <section id="letter" hidden><h1 class="gold"></h1><span></span><small>cu drag,</small><b class="gold"></b></section>
 <footer hidden>
-<form id="send"><label for="sender">Trimite cu numele tău</label><div class="sendrow"><input id="sender" maxlength="32" required placeholder="Numele tău" autocomplete="given-name"><button>Continuă →</button></div></form>
+<div id="send"><label for="sender">Trimite cu numele tău</label><div class="sendrow"><input id="sender" maxlength="32" required placeholder="Numele tău" autocomplete="given-name"><button id="continue" type="button">Continuă →</button></div></div>
 <section id="share" hidden><span>Felicitarea ta e gata</span><div id="links"><a target="_blank" rel="noopener">WhatsApp</a><a target="_blank" rel="noopener">Facebook</a><button id="copy">Copiază linkul</button></div><input readonly hidden id="url"><button id="editName">Schimbă numele</button></section>
 </footer></main>
 <button id="pick" aria-haspopup="dialog" aria-label="Alege muzica"><span>♫</span> <strong>Jingle Bells</strong> <span>⌄</span></button><nav><button id="mute" hidden aria-label="Pornește muzica">♫</button><button id="again" aria-label="Reia" hidden>↻</button><button id="lang" aria-label="Limbă"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="vertical-align:middle"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></svg></button></nav>
@@ -117,6 +117,6 @@ footer label,#share span{display:block;font-size:16px;margin-bottom:12px}
 <button id="done" aria-label="Închide">×</button><h2 id="playlist-title">Alege muzica</h2>
 <div id="choices"></div>
 <p id="notice" role="status"></p>
-</dialog><script src="app.js?v=6">
+</dialog><script src="app.js?v=7">
 
 </script></html>

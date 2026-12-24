@@ -98,16 +98,16 @@ gift.onclick=()=>{playMusic();stage=3;start=performance.now();gift.disabled=true
 $('#again').onclick=()=>location.reload();
 $('#lang').onclick=()=>{en=!en;render(config)};
 $('#editName').onclick=()=>{$('#share').hidden=true;$('#send').hidden=false;$('#send input').focus()};
-$('#send').onsubmit=e=>{e.preventDefault();makeLink()};
+$('#continue').onclick=makeLink;$('#sender').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();makeLink()}};
 function makeLink(){
- let name=$('#send input').value.trim();if(!name)return;
+ let name=$('#send input').value.trim();if(!name){$('#sender').focus();return};
  let url=new URL(location.href);url.searchParams.delete('admin');url.hash='';url.searchParams.set('de',name);url.searchParams.set('muzica',selected);
  $('#copy').textContent=en?'Copy link':'Copiază linkul';$('#url').value=url.href;$('#links a').href='https://wa.me/?text='+encodeURIComponent('🎄 '+url.href);$('#links a+a').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url.href);
  $('#send').hidden=true;$('#share').hidden=false
 }
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#url').value);$('#copy').textContent=en?'Copied!':'Copiat!'}catch{$('#url').hidden=false;$('#url').select()}}
 let file=null,selected='jingle',draft='jingle';
-const library=new Map([['jingle',['Jingle Bells','jingle.wav']],['silent',['Silent Night','silent.wav']],['bells',['Clopoței',bells]],['off',['Fără sunet','']]]);
+const library=new Map([['jingle',['Jingle Bells','jingle.wav']],['silent',['Silent Night','silent.wav?v=2']],['bells',['Clopoței',bells]],['off',['Fără sunet','']]]);
 const playlist=$('#playlist'),standard=$('#standard');
 function setupChoices(){
  if(![...library.values()].some(t=>t[1]===config.music)){
